@@ -1,6 +1,22 @@
 # Installing RepoRelay v0.2
 
-## Requirements
+## Release Installation
+
+macOS or Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/randy72yt/reporelay/main/scripts/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/randy72yt/reporelay/main/scripts/install.ps1 | iex
+```
+
+Release archives are verified against the published SHA-256 checksum list before installation.
+
+## Build Requirements
 
 - Go 1.24 or newer when building from source.
 - Git for source-state metadata.
@@ -37,7 +53,15 @@ For non-interactive automation, pass one or more explicit providers:
 reporelay init --provider codex --provider qwen
 ```
 
-RepoRelay creates collaboration metadata under `.ai/` and installs the selected provider adapters at the repository root. It does not modify application source.
+RepoRelay creates collaboration metadata under `.ai/`, installs the selected provider adapters, and configures documented native lifecycle hooks where available. Existing JSON settings are merged rather than replaced. It does not modify application source.
+
+Inspect or reinstall integrations with:
+
+```bash
+reporelay integrate list
+reporelay integrate install
+reporelay integrate install gemini
+```
 
 ## Configure Project Memory
 
@@ -92,6 +116,17 @@ reporelay doctor
 ```
 
 Strict mode treats template placeholders as errors. `doctor` reports repair guidance but does not silently rewrite project memory.
+
+## Update and Uninstall
+
+```bash
+reporelay update --check
+reporelay update --yes
+reporelay uninstall
+reporelay uninstall --yes
+```
+
+Uninstall removes only the executable. Repository `.ai/` state and provider integrations are preserved so project history is not destroyed accidentally. The POSIX installer also supports `scripts/install.sh --uninstall`; PowerShell supports `scripts/install.ps1 -Uninstall`.
 
 ## Migrate from v0.1
 

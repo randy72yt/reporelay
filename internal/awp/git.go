@@ -6,9 +6,10 @@ import (
 )
 
 type GitState struct {
-	Branch, Commit string
-	Dirty          bool
-	Files          []string
+	Branch string   `json:"branch"`
+	Commit string   `json:"commit"`
+	Dirty  bool     `json:"dirty"`
+	Files  []string `json:"files"`
 }
 
 func ReadGit(root string) GitState {

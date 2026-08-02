@@ -26,6 +26,14 @@ Provider identifies the AI product. Role identifies this session's responsibilit
 
 Follow `.ai/RULES.md`, existing architecture, and recorded decisions. Keep changes within the task and validate the result.
 
+Before context compaction or an unexpected pause, a native hook or the AI runs:
+
+```bash
+reporelay checkpoint --summary "Current progress" --next "Exact continuation step"
+```
+
+If the process ends without a final handoff, the next operator runs `reporelay recover` before starting a new Session.
+
 ## Finish
 
 The AI runs `reporelay finish` before switching tools. It records:
@@ -40,3 +48,5 @@ Use `completed`, `partial`, `blocked`, or `abandoned` as the final session statu
 ## Continue
 
 The next AI reads the newly generated context and begins a new session. Historical sessions are loaded only when the current state references them.
+
+External orchestrators use `context --json`, `status --json`, `next --json`, and `events --jsonl`. Human-facing Markdown is not a stable machine API.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -41,7 +42,7 @@ func run(args []string) error {
 	}
 	switch args[0] {
 	case "version", "--version", "-v":
-		fmt.Println("reporelay " + awp.ProtocolVersion)
+		fmt.Println("reporelay " + awp.ProductVersion + " (protocol " + awp.ProtocolVersion + ")")
 		return nil
 	case "help", "--help", "-h":
 		usage()
@@ -56,6 +57,22 @@ func run(args []string) error {
 		return runStart(args[1:])
 	case "finish":
 		return runFinish(args[1:])
+	case "checkpoint":
+		return runCheckpoint(args[1:])
+	case "recover":
+		return runRecover(args[1:])
+	case "next":
+		return runNext(args[1:])
+	case "events":
+		return runEvents(args[1:])
+	case "hook":
+		return runHook(args[1:])
+	case "integrate":
+		return runIntegrate(args[1:])
+	case "update":
+		return runUpdate(args[1:])
+	case "uninstall":
+		return runUninstall(args[1:])
 	case "doctor":
 		return runDoctor(args[1:])
 	case "provider":
@@ -63,7 +80,7 @@ func run(args []string) error {
 	case "migrate":
 		return runMigrate(args[1:])
 	case "status":
-		return runContext(args[1:])
+		return runStatus(args[1:])
 	case "task":
 		return runTask(args[1:])
 	default:
@@ -80,6 +97,13 @@ Usage:
   reporelay context [--provider ID] [--task ID] [--full]
   reporelay start --provider ID --role ROLE --task ID
   reporelay finish --status STATUS --summary TEXT --validation COMMAND=RESULT
+  reporelay checkpoint --summary TEXT [--next TEXT] [--file PATH]
+  reporelay recover [--reason TEXT]
+  reporelay next --json
+  reporelay events --jsonl
+  reporelay integrate install|list [PROVIDER]
+  reporelay update [--check|--yes]
+  reporelay uninstall [--yes]
   reporelay check [--strict]
   reporelay doctor
   reporelay provider add|disable|list
@@ -126,6 +150,11 @@ func runInit(args []string) error {
 	}
 	if err := p.Init(awp.InitOptions{Providers: providers, Force: force}); err != nil {
 		return err
+	}
+	for _, provider := range providers {
+		if _, err := p.InstallIntegration(provider); err != nil {
+			return fmt.Errorf("install %s integration: %w", provider, err)
+		}
 	}
 	fmt.Println("RepoRelay (AI Workspace Protocol v0.2) initialized.")
 	findings := p.Check(false)
@@ -221,10 +250,11 @@ func runCheck(args []string) error {
 func runContext(args []string) error {
 	fs := flag.NewFlagSet("context", flag.ContinueOnError)
 	var provider, task string
-	var full bool
+	var full, jsonOutput bool
 	fs.StringVar(&provider, "provider", "", "incoming provider")
 	fs.StringVar(&task, "task", "", "task ID")
 	fs.BoolVar(&full, "full", false, "include acceptance criteria")
+	fs.BoolVar(&jsonOutput, "json", false, "emit a machine-readable context envelope")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -232,11 +262,139 @@ func runContext(args []string) error {
 	if err != nil {
 		return err
 	}
+	if jsonOutput {
+		envelope, err := p.ContextEnvelope(task, provider)
+		if err != nil {
+			return err
+		}
+		return writeJSON(envelope)
+	}
 	out, err := p.Context(task, provider, full)
 	if err != nil {
 		return err
 	}
 	fmt.Print(out)
+	return nil
+}
+
+func runStatus(args []string) error {
+	fs := flag.NewFlagSet("status", flag.ContinueOnError)
+	var jsonOutput bool
+	fs.BoolVar(&jsonOutput, "json", false, "emit JSON")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	_, _, status, _, err := p.LoadCore()
+	if err != nil {
+		return err
+	}
+	if jsonOutput {
+		return writeJSON(status)
+	}
+	fmt.Printf("Phase: %s\nSummary: %s\n", status.Phase, status.Summary)
+	if status.ActiveTask != nil {
+		fmt.Println("Active task:", *status.ActiveTask)
+	}
+	if status.ActiveSession != nil {
+		fmt.Println("Active session:", *status.ActiveSession)
+	}
+	return nil
+}
+
+func runCheckpoint(args []string) error {
+	fs := flag.NewFlagSet("checkpoint", flag.ContinueOnError)
+	var summary, source string
+	var next, files listFlag
+	fs.StringVar(&summary, "summary", "", "current progress summary")
+	fs.StringVar(&source, "source", "manual", "checkpoint source")
+	fs.Var(&next, "next", "next action (repeatable)")
+	fs.Var(&files, "file", "relevant file (repeatable)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	checkpoint, err := p.Checkpoint(summary, source, next, files)
+	if err != nil {
+		return err
+	}
+	fmt.Println("Checkpoint saved at", checkpoint.CreatedAt)
+	return nil
+}
+
+func runRecover(args []string) error {
+	fs := flag.NewFlagSet("recover", flag.ContinueOnError)
+	var reason string
+	fs.StringVar(&reason, "reason", "", "interruption reason")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	session, err := p.Recover(reason)
+	if err != nil {
+		return err
+	}
+	fmt.Println("Recovered", session.ID, "as partial")
+	return nil
+}
+
+func runNext(args []string) error {
+	fs := flag.NewFlagSet("next", flag.ContinueOnError)
+	var jsonOutput bool
+	fs.BoolVar(&jsonOutput, "json", true, "emit JSON")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	next, err := p.Next()
+	if err != nil {
+		return err
+	}
+	if jsonOutput {
+		return writeJSON(next)
+	}
+	for _, action := range next.NextActions {
+		fmt.Println(action)
+	}
+	return nil
+}
+
+func runEvents(args []string) error {
+	fs := flag.NewFlagSet("events", flag.ContinueOnError)
+	var jsonl bool
+	fs.BoolVar(&jsonl, "jsonl", true, "emit JSON Lines")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	events, err := p.Events()
+	if err != nil {
+		return err
+	}
+	if !jsonl {
+		return writeJSON(events)
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	for _, event := range events {
+		if err := encoder.Encode(event); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -359,7 +517,17 @@ func runProvider(args []string) error {
 		if id == "" && fs.NArg() > 0 {
 			id = fs.Arg(0)
 		}
-		return p.AddProvider(id, file)
+		if err := p.AddProvider(id, file); err != nil {
+			return err
+		}
+		if _, known := awp.ProviderFile(id); known {
+			result, err := p.InstallIntegration(id)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("Enabled %s (%s)\n", id, result.Mode)
+		}
+		return nil
 	case "disable":
 		fs := flag.NewFlagSet("provider disable", flag.ContinueOnError)
 		if err := fs.Parse(args[1:]); err != nil {
@@ -449,6 +617,105 @@ func runTask(args []string) error {
 	default:
 		return fmt.Errorf("unknown task action %q", args[0])
 	}
+}
+
+func runIntegrate(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("integrate requires install or list")
+	}
+	p, err := projectHere(true)
+	if err != nil {
+		return err
+	}
+	switch args[0] {
+	case "list":
+		return writeJSON(p.IntegrationStatus())
+	case "install":
+		providers := args[1:]
+		if len(providers) == 0 {
+			_, config, _, _, err := p.LoadCore()
+			if err != nil {
+				return err
+			}
+			for id, provider := range config.Providers {
+				if provider.Enabled {
+					providers = append(providers, id)
+				}
+			}
+			sort.Strings(providers)
+		}
+		results := make([]awp.IntegrationResult, 0, len(providers))
+		for _, provider := range providers {
+			result, err := p.InstallIntegration(provider)
+			if err != nil {
+				return err
+			}
+			results = append(results, result)
+		}
+		return writeJSON(results)
+	default:
+		return fmt.Errorf("unknown integrate action %q", args[0])
+	}
+}
+
+func runHook(args []string) error {
+	fs := flag.NewFlagSet("hook", flag.ContinueOnError)
+	var provider, event string
+	fs.StringVar(&provider, "provider", "", "provider ID")
+	fs.StringVar(&event, "event", "", "session-start, checkpoint, or session-end")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if provider == "" || event == "" {
+		return fmt.Errorf("provider and event are required")
+	}
+	// Drain hook input so callers can stream JSON without a broken pipe. The
+	// current protocol does not persist vendor transcripts or prompts.
+	var hookInput map[string]any
+	_ = json.NewDecoder(os.Stdin).Decode(&hookInput)
+	p, err := projectHere(true)
+	if err != nil {
+		return writeJSON(map[string]any{"suppressOutput": true})
+	}
+	switch event {
+	case "session-start":
+		context, err := p.Context("", provider, false)
+		if err != nil {
+			return err
+		}
+		return writeJSON(map[string]any{"suppressOutput": true, "hookSpecificOutput": map[string]any{"hookEventName": "SessionStart", "additionalContext": context}})
+	case "checkpoint":
+		_, _, status, _, err := p.LoadCore()
+		if err != nil {
+			return err
+		}
+		if status.ActiveSession != nil {
+			git := awp.ReadGit(p.Root)
+			_, _ = p.Checkpoint("Automatic checkpoint before context compaction.", provider+"-hook", status.NextActions, git.Files)
+		}
+		return writeJSON(map[string]any{"suppressOutput": true})
+	case "session-end":
+		_, _, status, _, err := p.LoadCore()
+		if err != nil {
+			return err
+		}
+		data := map[string]any{"hook_input": hookInput}
+		eventRecord := awp.Event{Time: awp.Now(), Type: "agent.session_ended", Provider: provider, Data: data}
+		if status.ActiveSession != nil {
+			eventRecord.Session = *status.ActiveSession
+		}
+		_ = p.AppendEvent(eventRecord)
+		return writeJSON(map[string]any{"suppressOutput": true})
+	default:
+		return fmt.Errorf("unknown hook event %q", event)
+	}
+}
+
+func writeJSON(value any) error {
+	encoder := json.NewEncoder(os.Stdout)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(value)
 }
 
 func printFindings(v []awp.Finding) {

@@ -14,6 +14,21 @@
     "finished_at": { "type": ["string", "null"], "format": "date-time" },
     "objective": { "type": "string", "minLength": 1 },
     "git": { "type": "object" },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["created_at", "summary", "next_actions", "files", "source"],
+        "properties": {
+          "created_at": { "type": "string", "format": "date-time" },
+          "summary": { "type": "string", "minLength": 1 },
+          "next_actions": { "type": "array", "items": { "type": "string" } },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "source": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
     "result": {
       "type": "object",
       "required": ["summary", "files_changed", "validation", "decisions", "blockers", "risks", "next_actions"],

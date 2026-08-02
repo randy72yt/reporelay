@@ -49,8 +49,9 @@ func (p *Project) Start(opts StartOptions) (Session, error) {
 		return Session{}, err
 	}
 	session := Session{ID: id, Provider: opts.Provider, Role: opts.Role, Task: task.ID, Status: "active", StartedAt: Now(), Objective: task.Objective,
-		Git:    SessionGit{StartBranch: git.Branch, StartCommit: git.Commit, DirtyAtStart: git.Dirty},
-		Result: SessionResult{FilesChanged: []string{}, Validation: []Validation{}, Decisions: []string{}, Blockers: []string{}, Risks: []string{}, NextActions: []string{}},
+		Git:         SessionGit{StartBranch: git.Branch, StartCommit: git.Commit, DirtyAtStart: git.Dirty},
+		Result:      SessionResult{FilesChanged: []string{}, Validation: []Validation{}, Decisions: []string{}, Blockers: []string{}, Risks: []string{}, NextActions: []string{}},
+		Checkpoints: []Checkpoint{},
 	}
 	task.Status = "in_progress"
 	task.UpdatedAt = Now()
@@ -67,6 +68,7 @@ func (p *Project) Start(opts StartOptions) (Session, error) {
 	if err := p.Apply(map[string][]byte{path: sessionData, ".ai/TASKS.yaml": taskData, ".ai/STATUS.yaml": statusData}); err != nil {
 		return Session{}, err
 	}
+	_ = p.AppendEvent(Event{Time: Now(), Type: "session.started", Provider: session.Provider, Task: session.Task, Session: session.ID, Data: map[string]any{"role": session.Role}})
 	return session, nil
 }
 
@@ -148,6 +150,7 @@ func (p *Project) Finish(opts FinishOptions) (Session, error) {
 	if err := p.Apply(map[string][]byte{path: sessionData, ".ai/TASKS.yaml": taskData, ".ai/STATUS.yaml": statusData, ".ai/HANDOFF.md": []byte(handoff)}); err != nil {
 		return Session{}, err
 	}
+	_ = p.AppendEvent(Event{Time: now, Type: "session.finished", Provider: session.Provider, Task: session.Task, Session: session.ID, Data: map[string]any{"status": session.Status, "summary": session.Result.Summary}})
 	return session, nil
 }
 
