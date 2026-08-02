@@ -102,6 +102,12 @@ macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/randy72yt/reporelay/main/scripts/install.sh | sh
 ```
 
+Homebrew:
+
+```bash
+brew install randy72yt/reporelay/reporelay
+```
+
 Windows PowerShell:
 
 ```powershell
