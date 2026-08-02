@@ -98,6 +98,45 @@ RepoRelay 会同时安装该 Provider 当前可用的最佳集成：
 5. Agent 自动创建 Task、启动 Session、执行、验证并写入交接。
 6. 换工具后说：**“读取当前 RepoRelay 状态，继续这个项目。”**
 
+### 示例对话：如何切换 AI 工具
+
+切换工具时不需要重新解释项目。只需在同一个仓库中打开下一个 AI，让它先读取 RepoRelay，再交代下一项工作。
+
+```text
+① 先使用 Codex
+
+你：读取当前 RepoRelay 状态，然后和我讨论并完成下一项工作。
+    执行前先生成 Task 给我 review。
+
+Codex：[读取项目状态、讨论需求、展示 Task，并在你确认后执行]
+
+你：记录工作结果并准备交接，我要切换到 DeepSeek。
+
+Codex：[结束当前 Session，记录改动、验证结果、遗留风险和建议的下一步]
+
+                         ↓ 在同一个仓库中打开 DeepSeek
+
+② 在 DeepSeek 中继续
+
+你：读取当前 RepoRelay 状态和最新交接。Review Codex 完成的工作，
+    然后继续处理交接中建议的下一步。
+
+DeepSeek：[载入 Codex 的工作结果，处理下一步并记录本次结果]
+
+你：记录工作结果并准备交接，我要切换到 Qwen。
+
+                         ↓ 在同一个仓库中打开 Qwen
+
+③ 在 Qwen 中继续
+
+你：读取当前 RepoRelay 状态和最新交接，从 DeepSeek 停止的位置继续。
+    执行前先生成 Task 给我 review。
+
+Qwen：[载入最新状态并继续，不要求你重新介绍仓库或复述之前的对话]
+```
+
+这里的产品名称只是示例。你可以按任意顺序在两个或更多 AI 工具之间切换，也不需要提前声明完整的使用顺序。正常使用时，开发者无需手动执行 `reporelay context`、`reporelay start` 或 `reporelay finish`。
+
 ## 核心命令
 
 | 命令 | 用途 |
