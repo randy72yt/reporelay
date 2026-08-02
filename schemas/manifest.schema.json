@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/randy72yt/reporelay/blob/main/schemas/manifest.schema.json",
+  "title": "RepoRelay Manifest",
+  "type": "object",
+  "required": ["awp_version", "schema_version", "paths"],
+  "properties": {
+    "awp_version": { "const": "0.2" },
+    "schema_version": { "const": "1" },
+    "paths": {
+      "type": "object",
+      "required": ["config", "project", "rules", "architecture", "status", "tasks", "handoff", "decisions", "sessions"],
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

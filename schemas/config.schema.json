@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/randy72yt/reporelay/blob/main/schemas/config.schema.json",
+  "title": "RepoRelay Configuration",
+  "type": "object",
+  "required": ["providers", "session", "git"],
+  "properties": {
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "instruction_file"],
+        "properties": { "enabled": { "type": "boolean" }, "instruction_file": { "type": "string", "minLength": 1 } },
+        "additionalProperties": false
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["allow_multiple_active"],
+      "properties": { "allow_multiple_active": { "const": false } },
+      "additionalProperties": false
+    },
+    "git": {
+      "type": "object",
+      "required": ["warn_on_dirty_start", "require_clean_start", "require_commit_on_finish"],
+      "properties": {
+        "warn_on_dirty_start": { "type": "boolean" },
+        "require_clean_start": { "type": "boolean" },
+        "require_commit_on_finish": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

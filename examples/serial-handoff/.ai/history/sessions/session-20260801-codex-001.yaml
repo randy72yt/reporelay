@@ -1,0 +1,27 @@
+{
+  "id": "session-20260801-codex-001",
+  "provider": "codex",
+  "role": "developer",
+  "task": "TASK-001",
+  "status": "partial",
+  "started_at": "2026-08-01T16:00:00Z",
+  "finished_at": "2026-08-01T17:00:00Z",
+  "objective": "Implement the parser.",
+  "git": {
+    "start_branch": "main",
+    "start_commit": "",
+    "end_branch": "main",
+    "end_commit": "",
+    "dirty_at_start": false,
+    "dirty_at_finish": false
+  },
+  "result": {
+    "summary": "Implemented the parser. Independent edge-case validation remains.",
+    "files_changed": ["parser.go", "parser_test.go"],
+    "validation": [{ "command": "go test ./...", "result": "passed" }],
+    "decisions": [],
+    "blockers": [],
+    "risks": ["Malformed input needs independent validation."],
+    "next_actions": ["DeepSeek validates parser edge cases."]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/randy72yt/reporelay/blob/main/schemas/status.schema.json",
+  "title": "RepoRelay Current Status",
+  "type": "object",
+  "required": ["updated_at", "phase", "active_task", "active_session", "latest_session", "summary", "blockers", "next_actions", "references"],
+  "properties": {
+    "updated_at": { "type": "string", "format": "date-time" },
+    "phase": { "type": "string", "minLength": 1 },
+    "active_task": { "type": ["string", "null"] },
+    "active_session": { "type": ["string", "null"] },
+    "latest_session": { "type": ["string", "null"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "next_actions": { "type": "array", "items": { "type": "string" } },
+    "references": {
+      "type": "object",
+      "required": ["decisions", "files"],
+      "properties": {
+        "decisions": { "type": "array", "items": { "type": "string" } },
+        "files": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

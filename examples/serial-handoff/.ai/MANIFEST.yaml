@@ -1,0 +1,15 @@
+{
+  "awp_version": "0.2",
+  "schema_version": "1",
+  "paths": {
+    "config": ".ai/config.yaml",
+    "project": ".ai/PROJECT.md",
+    "rules": ".ai/RULES.md",
+    "architecture": ".ai/ARCHITECTURE.md",
+    "status": ".ai/STATUS.yaml",
+    "tasks": ".ai/TASKS.yaml",
+    "handoff": ".ai/HANDOFF.md",
+    "decisions": ".ai/decisions",
+    "sessions": ".ai/history/sessions"
+  }
+}

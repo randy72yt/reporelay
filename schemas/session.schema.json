@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/randy72yt/reporelay/blob/main/schemas/session.schema.json",
+  "title": "RepoRelay Session",
+  "type": "object",
+  "required": ["id", "provider", "role", "task", "status", "started_at", "finished_at", "objective", "git", "result"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^session-[A-Za-z0-9-]+$" },
+    "provider": { "type": "string", "minLength": 1 },
+    "role": { "type": "string", "minLength": 1 },
+    "task": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["active", "completed", "partial", "blocked", "abandoned"] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": ["string", "null"], "format": "date-time" },
+    "objective": { "type": "string", "minLength": 1 },
+    "git": { "type": "object" },
+    "result": {
+      "type": "object",
+      "required": ["summary", "files_changed", "validation", "decisions", "blockers", "risks", "next_actions"],
+      "properties": {
+        "summary": { "type": "string" },
+        "files_changed": { "type": "array", "items": { "type": "string" } },
+        "validation": { "type": "array" },
+        "decisions": { "type": "array", "items": { "type": "string" } },
+        "blockers": { "type": "array", "items": { "type": "string" } },
+        "risks": { "type": "array", "items": { "type": "string" } },
+        "next_actions": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,8 @@
+{
+  "providers": {
+    "codex": { "enabled": true, "instruction_file": "AGENTS.md" },
+    "deepseek": { "enabled": true, "instruction_file": "DEEPSEEK.md" }
+  },
+  "session": { "allow_multiple_active": false },
+  "git": { "warn_on_dirty_start": true, "require_clean_start": false, "require_commit_on_finish": false }
+}
