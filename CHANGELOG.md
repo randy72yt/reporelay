@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 - 2026-08-02
+
+### Added
+
+- Native project lifecycle hooks for Codex, Claude Code, and Gemini CLI.
+- Portable Qwen and DeepSeek wrapper integrations.
+- Session checkpoints and interrupted-session recovery.
+- Append-only JSONL lifecycle event stream.
+- Machine-readable `context`, `status`, `next`, and `events` interfaces.
+- Cross-platform release archives, checksum verification, and one-line installers.
+- Self-update checks and guarded executable uninstall.
+- Architecture documentation, Roadmap, bilingual README files, issue templates, and a project logo.
+
+### Changed
+
+- `reporelay init` now installs integrations for selected providers automatically.
+- `reporelay provider add` installs a built-in integration when one is available.
+- Product versioning is now separate from AI Workspace Protocol versioning.
+
 ## 0.2.0 - 2026-08-01
 
 This release introduces the public **RepoRelay** name. AI Workspace Protocol remains the name of the versioned `.ai/` state format; the executable is `reporelay`.

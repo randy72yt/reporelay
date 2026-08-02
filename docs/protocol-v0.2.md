@@ -382,6 +382,7 @@ reporelay context
 reporelay context --provider codex
 reporelay context --task TASK-012
 reporelay context --full
+reporelay context --json
 ```
 
 Reads canonical RepoRelay state rather than scanning the repository, adds Git metadata, returns relevant references, warns about stale state, and never modifies project state.
@@ -427,6 +428,22 @@ Exit codes:
 - `1`: Protocol errors.
 - `2`: Strict-mode failures or actionable warnings.
 
+### 14.6 Compatible Product Extensions
+
+RepoRelay 0.3 adds commands that preserve the v0.2 lifecycle rather than changing its canonical semantics:
+
+```bash
+reporelay checkpoint --summary "Current progress" --next "Continue parsing"
+reporelay recover --reason "Agent process ended unexpectedly"
+reporelay status --json
+reporelay next --json
+reporelay events --jsonl
+```
+
+A checkpoint is an append-only progress record inside the active Session. It does not finalize the Session. Recovery finalizes an interrupted Session as `partial`, retains its checkpoints, and provides a review-first next action.
+
+`events.jsonl` is an append-only interoperability stream. Canonical current state remains `STATUS.yaml`, `TASKS.yaml`, and the referenced Session records. Consumers must not reconstruct current state from events alone.
+
 ## 15. Provider Adapter Contract
 
 A provider adapter is intentionally thin. It must instruct the AI to:
@@ -436,6 +453,8 @@ A provider adapter is intentionally thin. It must instruct the AI to:
 3. Work within the assigned task and role.
 4. Record decisions when required.
 5. Run `reporelay finish`, or perform its documented manual equivalent, before stopping.
+
+Provider integrations may additionally install documented project lifecycle hooks. Hook failure must not corrupt canonical state, and tools without stable hooks must retain the instruction-file/manual fallback.
 
 Recommended provider responsibilities may optimize quality and token cost, but they are advisory. Adapters cannot redefine canonical state or duplicate the full core protocol.
 

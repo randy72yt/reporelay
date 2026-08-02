@@ -59,6 +59,10 @@ func (p *Project) Init(opts InitOptions) error {
 			return err
 		}
 	}
+	if err := p.Write(".ai/history/events.jsonl", nil, !opts.Force); err != nil {
+		return err
+	}
+	_ = p.AppendEvent(Event{Time: Now(), Type: "project.initialized", Data: map[string]any{"providers": opts.Providers}})
 	return nil
 }
 

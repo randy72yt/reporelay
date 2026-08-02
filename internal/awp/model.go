@@ -5,6 +5,7 @@ import "time"
 const (
 	ProtocolVersion = "0.2"
 	SchemaVersion   = "1"
+	ProductVersion  = "0.3.0"
 )
 
 type Manifest struct {
@@ -71,16 +72,34 @@ type Task struct {
 }
 
 type Session struct {
-	ID         string        `json:"id"`
-	Provider   string        `json:"provider"`
-	Role       string        `json:"role"`
-	Task       string        `json:"task"`
-	Status     string        `json:"status"`
-	StartedAt  string        `json:"started_at"`
-	FinishedAt *string       `json:"finished_at"`
-	Objective  string        `json:"objective"`
-	Git        SessionGit    `json:"git"`
-	Result     SessionResult `json:"result"`
+	ID          string        `json:"id"`
+	Provider    string        `json:"provider"`
+	Role        string        `json:"role"`
+	Task        string        `json:"task"`
+	Status      string        `json:"status"`
+	StartedAt   string        `json:"started_at"`
+	FinishedAt  *string       `json:"finished_at"`
+	Objective   string        `json:"objective"`
+	Git         SessionGit    `json:"git"`
+	Result      SessionResult `json:"result"`
+	Checkpoints []Checkpoint  `json:"checkpoints"`
+}
+
+type Checkpoint struct {
+	CreatedAt   string   `json:"created_at"`
+	Summary     string   `json:"summary"`
+	NextActions []string `json:"next_actions"`
+	Files       []string `json:"files"`
+	Source      string   `json:"source"`
+}
+
+type Event struct {
+	Time     string         `json:"time"`
+	Type     string         `json:"type"`
+	Provider string         `json:"provider,omitempty"`
+	Task     string         `json:"task,omitempty"`
+	Session  string         `json:"session,omitempty"`
+	Data     map[string]any `json:"data,omitempty"`
 }
 
 type SessionGit struct {
@@ -114,7 +133,7 @@ func DefaultManifest() Manifest {
 	return Manifest{AWPVersion: ProtocolVersion, SchemaVersion: SchemaVersion, Paths: map[string]string{
 		"config": ".ai/config.yaml", "project": ".ai/PROJECT.md", "rules": ".ai/RULES.md",
 		"architecture": ".ai/ARCHITECTURE.md", "status": ".ai/STATUS.yaml", "tasks": ".ai/TASKS.yaml",
-		"handoff": ".ai/HANDOFF.md", "decisions": ".ai/decisions", "sessions": ".ai/history/sessions",
+		"handoff": ".ai/HANDOFF.md", "decisions": ".ai/decisions", "sessions": ".ai/history/sessions", "events": ".ai/history/events.jsonl",
 	}}
 }
 

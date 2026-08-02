@@ -25,6 +25,13 @@ func (p *Project) Check(strict bool) []Finding {
 	if err != nil {
 		return append(out, Finding{"error", err.Error()})
 	}
+	if _, err := os.Stat(p.Path(".ai/history/events.jsonl")); os.IsNotExist(err) {
+		out = append(out, Finding{"warning", "missing .ai/history/events.jsonl; it will be created on the next lifecycle event"})
+	} else if err == nil {
+		if _, err := p.Events(); err != nil {
+			out = append(out, Finding{"error", err.Error()})
+		}
+	}
 	if m.AWPVersion != ProtocolVersion {
 		out = append(out, Finding{"error", "unsupported awp_version " + m.AWPVersion})
 	}
@@ -95,6 +102,14 @@ func (p *Project) Check(strict bool) []Finding {
 		if session.FinishedAt != nil {
 			if _, err := time.Parse(time.RFC3339, *session.FinishedAt); err != nil {
 				out = append(out, Finding{"error", "session " + session.ID + " has invalid finished_at"})
+			}
+		}
+		for _, checkpoint := range session.Checkpoints {
+			if checkpoint.Summary == "" || checkpoint.Source == "" {
+				out = append(out, Finding{"error", "session " + session.ID + " has an incomplete checkpoint"})
+			}
+			if _, err := time.Parse(time.RFC3339, checkpoint.CreatedAt); err != nil {
+				out = append(out, Finding{"error", "session " + session.ID + " has checkpoint with invalid created_at"})
 			}
 		}
 		sessions[session.ID] = session
