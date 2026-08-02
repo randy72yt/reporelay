@@ -154,30 +154,47 @@ After initialization, ask the first AI to inspect the project and prepare the in
 5. The AI automatically creates the Task, starts the Session, performs and validates the work, then finishes the Session and writes the handoff.
 6. When switching tools, tell the next AI: **“Read the current RepoRelay context and continue the project.”**
 
-Example conversation:
+### Example Conversation: Switching Between AI Tools
+
+You do not need to explain the project again when changing tools. Open the next AI in the same repository and tell it to read RepoRelay before giving it the next job.
 
 ```text
-You: I want to add rate limiting to the login endpoint. Let's discuss the approach first.
+① Start in Codex
 
-Codex: [discusses requirements and trade-offs]
+You: Read the current RepoRelay context, then help me discuss and implement
+     the next task. Show me the Task for review before executing it.
 
-You: Draft a RepoRelay task for my review. Do not execute it yet.
+Codex: [reads the project state, discusses the requirement, shows the Task,
+        and executes it after you approve]
 
-Codex: [shows objective, scope, acceptance criteria, risks, and planned validation]
+You: Record the result and prepare a handoff. I am switching to DeepSeek.
 
-You: Approved. Execute this task.
+Codex: [finishes its Session and records what changed, validation results,
+        remaining risks, and the recommended next step]
 
-Codex: [automatically records the task, starts the session, works, validates,
-        finishes the session, and reports the result]
+                         ↓ open DeepSeek in the same repository
+
+② Continue in DeepSeek
+
+You: Read the current RepoRelay context and the latest handoff. Review the work
+     completed by Codex, then continue with the recommended next step.
+
+DeepSeek: [loads Codex's result, works on the next step, and records its result]
+
+You: Record the result and prepare a handoff. I am switching to Qwen.
+
+                         ↓ open Qwen in the same repository
+
+③ Continue in Qwen
+
+You: Read the current RepoRelay context and the latest handoff. Continue from
+     where DeepSeek stopped. Show me a Task for review before executing it.
+
+Qwen: [loads the latest state and continues without asking you to explain the
+       repository or repeat the previous conversations]
 ```
 
-If you later open DeepSeek:
-
-```text
-You: Read the current RepoRelay context and independently validate the last task.
-```
-
-DeepSeek loads the current status and latest handoff automatically. The developer does not manually run `reporelay context`, `reporelay start`, or `reporelay finish` during normal use.
+The provider names are only examples. You may switch between any two or more AI tools, in any order, and you do not need to declare the full sequence in advance. During normal use, the developer does not manually run `reporelay context`, `reporelay start`, or `reporelay finish`.
 
 ## Lifecycle and Automation
 
