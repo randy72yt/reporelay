@@ -20,7 +20,8 @@ fi
 command -v curl >/dev/null 2>&1 || { printf 'curl is required\n' >&2; exit 1; }
 
 if [ -z "${version}" ]; then
-  version="$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\([^"]*\)".*/\1/p' | head -n 1)"
+  printf 'Checking the latest RepoRelay release...\n'
+  version="$(curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 "https://api.github.com/repos/${repo}/releases/latest" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\([^"]*\)".*/\1/p' | head -n 1)"
 fi
 [ -n "${version}" ] || { printf 'Unable to determine the latest RepoRelay version\n' >&2; exit 1; }
 
@@ -40,8 +41,10 @@ base="https://github.com/${repo}/releases/download/v${version}"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/reporelay.XXXXXX")"
 trap 'rm -rf "${tmp}"' EXIT INT TERM
 
-curl -fsSL "${base}/${asset}" -o "${tmp}/${asset}"
-curl -fsSL "${base}/checksums.txt" -o "${tmp}/checksums.txt"
+printf 'Downloading RepoRelay %s for %s/%s...\n' "${version}" "${os}" "${arch}"
+curl --fail --location --show-error --progress-bar --retry 3 --connect-timeout 15 --max-time 300 "${base}/${asset}" -o "${tmp}/${asset}"
+printf 'Downloading checksums...\n'
+curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 "${base}/checksums.txt" -o "${tmp}/checksums.txt"
 expected="$(sed -n "s/[[:space:]]*${asset}$//p" "${tmp}/checksums.txt")"
 [ -n "${expected}" ] || { printf 'Checksum not found for %s\n' "${asset}" >&2; exit 1; }
 if command -v sha256sum >/dev/null 2>&1; then
@@ -50,6 +53,7 @@ else
   actual="$(shasum -a 256 "${tmp}/${asset}" | awk '{print $1}')"
 fi
 [ "${actual}" = "${expected}" ] || { printf 'Checksum verification failed\n' >&2; exit 1; }
+printf 'Checksum verified. Installing...\n'
 
 tar -xzf "${tmp}/${asset}" -C "${tmp}"
 mkdir -p "${install_dir}"
@@ -59,4 +63,3 @@ case ":${PATH}:" in
   *":${install_dir}:"*) ;;
   *) printf 'Add %s to PATH.\n' "${install_dir}" ;;
 esac
-
