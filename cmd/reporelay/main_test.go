@@ -10,7 +10,7 @@ func TestParseProviderSelection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"codex", "qwen"}
+	want := []string{"codex", "qoder"}
 	if !reflect.DeepEqual(providers, want) {
 		t.Fatalf("got %v, want %v", providers, want)
 	}

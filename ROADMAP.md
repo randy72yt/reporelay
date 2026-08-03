@@ -5,7 +5,7 @@
 - Cross-platform GitHub Releases with checksums.
 - One-line POSIX and PowerShell installers.
 - Native Codex, Claude Code, and Gemini CLI lifecycle integration.
-- Portable Qwen and DeepSeek wrappers.
+- Portable Qoder and DeepSeek wrappers.
 - Checkpoints, interrupted-session recovery, event log, and JSON/JSONL interfaces.
 - Bilingual project documentation and contribution templates.
 

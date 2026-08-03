@@ -5,7 +5,7 @@
 ### Added
 
 - Native project lifecycle hooks for Codex, Claude Code, and Gemini CLI.
-- Portable Qwen and DeepSeek wrapper integrations.
+- Portable Qoder and DeepSeek wrapper integrations.
 - Session checkpoints and interrupted-session recovery.
 - Append-only JSONL lifecycle event stream.
 - Machine-readable `context`, `status`, `next`, and `events` interfaces.

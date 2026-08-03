@@ -4,7 +4,7 @@
 
 > **更快完成开发，减少重复工作，节省 Token 和 AI 使用成本。**
 >
-> 在 Codex、Claude Code、Qwen、DeepSeek、Gemini 等 AI 编程 Agent 之间进行低 Token、Git 原生的任务交接。
+> 在 Codex、Claude Code、Qoder、DeepSeek、Gemini 等 AI 编程 Agent 之间进行低 Token、Git 原生的任务交接。
 
 RepoRelay 让人工或自动编排器切换 AI 工具时，不必再次支付完整的上下文成本。新的 Agent 读取仓库内精简、最新、可审计的状态，而不是重新扫描整个项目或复制上一次聊天记录。
 
@@ -73,7 +73,7 @@ reporelay init
 
 ```bash
 reporelay provider add deepseek
-reporelay provider disable qwen
+reporelay provider disable qoder
 reporelay provider list
 ```
 
@@ -84,7 +84,7 @@ RepoRelay 会同时安装该 Provider 当前可用的最佳集成：
 | Codex | 项目 Hooks、Skill 和 `AGENTS.md` |
 | Claude Code | 项目生命周期 Hooks 和 `CLAUDE.md` |
 | Gemini CLI | 项目生命周期 Hooks 和 `GEMINI.md` |
-| Qwen | 通用包装器和 `QWEN.md` |
+| Qoder | 通用包装器和 `QODER.md` |
 | DeepSeek | 通用包装器和 `DEEPSEEK.md` |
 
 对于没有稳定公开 Hook API 的工具，RepoRelay 明确使用包装器降级，不会宣称不存在的原生集成。
@@ -123,16 +123,16 @@ Codex：[结束当前 Session，记录改动、验证结果、遗留风险和建
 
 DeepSeek：[载入 Codex 的工作结果，处理下一步并记录本次结果]
 
-你：记录工作结果并准备交接，我要切换到 Qwen。
+你：记录工作结果并准备交接，我要切换到 Qoder。
 
-                         ↓ 在同一个仓库中打开 Qwen
+                         ↓ 在同一个仓库中打开 Qoder
 
-③ 在 Qwen 中继续
+③ 在 Qoder 中继续
 
 你：读取当前 RepoRelay 状态和最新交接，从 DeepSeek 停止的位置继续。
     执行前先生成 Task 给我 review。
 
-Qwen：[载入最新状态并继续，不要求你重新介绍仓库或复述之前的对话]
+Qoder：[载入最新状态并继续，不要求你重新介绍仓库或复述之前的对话]
 ```
 
 这里的产品名称只是示例。你可以按任意顺序在两个或更多 AI 工具之间切换，也不需要提前声明完整的使用顺序。正常使用时，开发者无需手动执行 `reporelay context`、`reporelay start` 或 `reporelay finish`。
