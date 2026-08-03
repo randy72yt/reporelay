@@ -30,7 +30,7 @@ flowchart LR
 | Codex | Project hooks, Skill, and `AGENTS.md` | Context injection and compaction checkpoint when project hooks are allowed |
 | Claude Code | Project lifecycle hooks and `CLAUDE.md` | Context injection and compaction checkpoint |
 | Gemini CLI | Project lifecycle hooks and `GEMINI.md` | Context injection and pre-compression checkpoint |
-| Qwen | Portable wrapper and `QWEN.md` | Explicit wrapper invocation; no undocumented native hook claim |
+| Qoder | Portable wrapper and `QODER.md` | Explicit wrapper invocation; no undocumented native hook claim |
 | DeepSeek | Portable wrapper and `DEEPSEEK.md` | Explicit wrapper invocation; no undocumented native hook claim |
 
 Native hooks are an optimization. Canonical `.ai/` state remains readable without any provider runtime.

@@ -50,10 +50,14 @@ func (p *Project) MigrateV01(dryRun bool) error {
 		}
 	}
 	config := DefaultConfig()
-	for id, file := range map[string]string{"codex": "AGENTS.md", "qwen": "QWEN.md", "deepseek": "DEEPSEEK.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md"} {
+	for id, file := range map[string]string{"codex": "AGENTS.md", "qoder": "QODER.md", "deepseek": "DEEPSEEK.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md"} {
 		if _, err := os.Stat(p.Path(file)); err == nil {
 			config.Providers[id] = Provider{Enabled: true, InstructionFile: file}
 		}
+	}
+	// Preserve projects initialized before the provider name was corrected to Qoder.
+	if _, err := os.Stat(p.Path("QWEN.md")); err == nil {
+		config.Providers["qoder"] = Provider{Enabled: true, InstructionFile: "QWEN.md"}
 	}
 	if err := os.MkdirAll(p.Path(".ai/decisions"), 0o755); err != nil {
 		return err

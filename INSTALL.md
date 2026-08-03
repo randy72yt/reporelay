@@ -56,7 +56,7 @@ RepoRelay shows a required provider menu. Select one provider with one number, o
 For non-interactive automation, pass one or more explicit providers:
 
 ```bash
-reporelay init --provider codex --provider qwen
+reporelay init --provider codex --provider qoder
 ```
 
 RepoRelay creates collaboration metadata under `.ai/`, installs the selected provider adapters, and configures documented native lifecycle hooks where available. Existing JSON settings are merged rather than replaced. It does not modify application source.

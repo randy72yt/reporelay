@@ -170,7 +170,7 @@ func runInit(args []string) error {
 
 var selectableProviders = []struct{ ID, Name, Recommendation string }{
 	{"codex", "OpenAI Codex", "requirements and engineering execution"},
-	{"qwen", "Qwen", "architecture and technical planning"},
+	{"qoder", "Qoder", "architecture and technical planning"},
 	{"deepseek", "DeepSeek", "testing, debugging, and risk validation"},
 	{"claude", "Claude", "review, maintainability, and documentation"},
 	{"gemini", "Gemini", "research and solution comparison"},

@@ -35,7 +35,7 @@ func (p *Project) InstallIntegration(provider string) (IntegrationResult, error)
 	case "gemini":
 		settingsPath, mode = ".gemini/settings.json", "native-hooks"
 		specs = lifecycleHooks(provider, "PreCompress")
-	case "qwen", "deepseek":
+	case "qoder", "deepseek":
 		return p.installPortableIntegration(provider)
 	default:
 		return IntegrationResult{}, fmt.Errorf("no built-in integration for provider %s", provider)
@@ -131,7 +131,7 @@ func (p *Project) IntegrationStatus() []IntegrationResult {
 		{"codex", "native-hooks+skill", ".codex/hooks.json"},
 		{"claude", "native-hooks", ".claude/settings.json"},
 		{"gemini", "native-hooks", ".gemini/settings.json"},
-		{"qwen", "portable-wrapper", ".reporelay/hooks/qwen.sh"},
+		{"qoder", "portable-wrapper", ".reporelay/hooks/qoder.sh"},
 		{"deepseek", "portable-wrapper", ".reporelay/hooks/deepseek.sh"},
 	}
 	var out []IntegrationResult

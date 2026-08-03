@@ -69,7 +69,7 @@ P0 through P4 must preserve these principles.
 
 | Term | Meaning |
 |---|---|
-| Provider | An AI product or tool, such as Codex, Qwen, or DeepSeek |
+| Provider | An AI product or tool, such as Codex, Qoder, or DeepSeek |
 | Role | A session responsibility, such as developer, architect, tester, reviewer, or researcher |
 | Task | A unit of work with an objective and acceptance criteria |
 | Session | One provider working on one task during one bounded period |
@@ -99,7 +99,7 @@ Provider adapters remain at the repository root when required by a tool:
 
 ```text
 AGENTS.md
-QWEN.md
+QODER.md
 DEEPSEEK.md
 CLAUDE.md
 GEMINI.md

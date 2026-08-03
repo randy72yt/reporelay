@@ -4,7 +4,7 @@
 
 > **Build faster. Repeat less. Spend fewer tokens.**
 >
-> Token-efficient, Git-native handoffs between Codex, Claude Code, Qwen, DeepSeek, Gemini, and other AI coding agents.
+> Token-efficient, Git-native handoffs between Codex, Claude Code, Qoder, DeepSeek, Gemini, and other AI coding agents.
 
 **RepoRelay helps humans and automated agents switch AI coding tools without paying the context cost again.** It gives the incoming agent a small, current, repository-owned handoff instead of requiring another full repository scan or a copy of the previous chat. The human or an external orchestrator may choose the next agent; RepoRelay preserves the state between them.
 
@@ -29,7 +29,7 @@ DeepSeek validates the feature
         ↓
 RepoRelay records findings and handoff
         ↓
-Qwen evaluates an architecture change
+Qoder evaluates an architecture change
 ```
 
 AI Workspace Protocol v0.2 is intentionally serial: only one session may be active at a time.
@@ -48,7 +48,7 @@ If one orchestrator owns every agent, retains complete durable memory, and is in
 ## What You Gain
 
 - **Lower AI cost:** avoid repeatedly sending the same repository context and project explanation.
-- **Faster handoffs:** switch from Codex to DeepSeek, Qwen, Claude, Gemini, or another tool without rebuilding context from scratch.
+- **Faster handoffs:** switch from Codex to DeepSeek, Qoder, Claude, Gemini, or another tool without rebuilding context from scratch.
 - **Smaller prompts:** load the current task, latest handoff, and relevant references instead of the entire project history.
 - **Use the right tool for the price:** route each task to the AI whose capability and token cost best fit the work.
 - Keep decisions, unfinished work, validation, and next actions from disappearing with chat history.
@@ -79,7 +79,7 @@ Recommendations balance result quality, context size, and token cost. They are n
 | Provider | Recommended use |
 |---|---|
 | OpenAI Codex | Requirement analysis, implementation, bug fixing, refactoring, and engineering execution |
-| Qwen | Architecture design, technical planning, and solution evaluation |
+| Qoder | Architecture design, technical planning, and solution evaluation |
 | DeepSeek | Test design, debugging, edge-case analysis, and risk validation |
 | Claude | Code review, maintainability analysis, documentation, and quality assessment |
 | Gemini | External research, technology exploration, solution comparison, and information synthesis |
@@ -134,7 +134,7 @@ RepoRelay displays a required provider menu and installs the best available life
 ```text
 Select one or more AI providers for this project:
   1. OpenAI Codex   requirements and engineering execution
-  2. Qwen           architecture and technical planning
+  2. Qoder          architecture and technical planning
   3. DeepSeek       testing, debugging, and risk validation
   4. Claude         review, maintainability, and documentation
   5. Gemini         research and solution comparison
@@ -181,16 +181,16 @@ You: Read the current RepoRelay context and the latest handoff. Review the work
 
 DeepSeek: [loads Codex's result, works on the next step, and records its result]
 
-You: Record the result and prepare a handoff. I am switching to Qwen.
+You: Record the result and prepare a handoff. I am switching to Qoder.
 
-                         ↓ open Qwen in the same repository
+                         ↓ open Qoder in the same repository
 
-③ Continue in Qwen
+③ Continue in Qoder
 
 You: Read the current RepoRelay context and the latest handoff. Continue from
      where DeepSeek stopped. Show me a Task for review before executing it.
 
-Qwen: [loads the latest state and continues without asking you to explain the
+Qoder: [loads the latest state and continues without asking you to explain the
        repository or repeat the previous conversations]
 ```
 
